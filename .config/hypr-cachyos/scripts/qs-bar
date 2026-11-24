@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Keep the quickshell top bar alive.
+#
+# qs 0.3.0 can SIGSEGV on monitor hotplug when Variants tears down
+# PanelWindows (quickshell#629). exec-once alone leaves the bar gone until
+# Super+O; this loop brings it back. `qs -n` is a no-op if a bar instance
+# is already running, so Super+O and this script cannot double-spawn.
+set -u
+
+while :; do
+	if qs list --all 2>/dev/null | grep -F 'quickshell/bar/shell.qml' >/dev/null; then
+		sleep 2
+		continue
+	fi
+	qs -n -c bar || true
+	sleep 1
+done

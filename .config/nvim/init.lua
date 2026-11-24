@@ -419,7 +419,7 @@ require("lazy").setup({
 })
 
 require('nvim-treesitter').install({
-  'javascript', 'jsdoc', 'tsx', 'typescript', 'html', 'css', 'vue', 'go', 'python', 'c_sharp', 'razor', 'nix', 'gitcommit', 'gitignore', 'dockerfile', 'bash', 'json'
+  'javascript', 'jsdoc', 'tsx', 'typescript', 'html', 'css', 'vue', 'go', 'python', 'c_sharp', 'razor', 'nix', 'gitcommit', 'gitignore', 'dockerfile', 'bash', 'json', 'c'
 })
 
 vim.api.nvim_create_autocmd('FileType', {
@@ -470,7 +470,16 @@ vim.wo.number = true
 vim.opt.termguicolors = true
 vim.opt.clipboard = 'unnamedplus'
 vim.opt.spelllang = 'en_gb'
-vim.opt.spell = true
+-- Off for code: treesitter only scopes spell to comments where the grammar parses
+-- cleanly, so incomplete grammars (razor) end up spellchecking identifiers.
+vim.opt.spell = false
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'markdown', 'gitcommit', 'text' },
+  callback = function()
+    vim.opt_local.spell = true
+  end,
+})
 vim.o.mouse = 'a'
 vim.o.splitbelow = true
 vim.o.splitright = true

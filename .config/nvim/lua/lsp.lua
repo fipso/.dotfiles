@@ -66,6 +66,31 @@ vim.diagnostic.config({
   },
 })
 
+-- Roslyn registers nine pull-diagnostic providers (NonLocal, HotReloadDiagnostics,
+-- XamlDiagnostics, syntax, ...) and each returns the *same* document diagnostics.
+-- nvim gives every provider its own namespace, so a single error renders nine times.
+-- Keep one and silence the rest. If analyzer/IDE diagnostics go missing, add
+-- DocumentAnalyzerSemantic here too.
+local roslyn_keep_diagnostic_ns = { DocumentCompilerSemantic = true }
+local roslyn_seen_diagnostic_ns = {}
+
+vim.api.nvim_create_autocmd('DiagnosticChanged', {
+  callback = function()
+    for ns, info in pairs(vim.diagnostic.get_namespaces()) do
+      if not roslyn_seen_diagnostic_ns[ns] then
+        local id = info.name:match('^nvim%.lsp%.roslyn%.%d+%.(.+)$')
+        if id then
+          roslyn_seen_diagnostic_ns[ns] = true
+          if not roslyn_keep_diagnostic_ns[id] then
+            vim.diagnostic.enable(false, { ns_id = ns })
+            vim.diagnostic.reset(ns)
+          end
+        end
+      end
+    end
+  end,
+})
+
 -- Global LSP keymaps
 local opts = { noremap=true, silent=true }
 vim.keymap.set('n', '<space>e', vim.diagnostic.open_float, opts)
@@ -113,7 +138,7 @@ local required_servers = {
   "css-lsp",
   "dockerfile-language-server",
   -- "lua-language-server",  -- installed via Nix (Mason binary doesn't work on NixOS)
-  "clangd"
+  -- "clangd",  -- from the project's nix dev shell (clang-tools); Mason binary doesn't work on NixOS
 }
 
 local function ensure_installed(servers)

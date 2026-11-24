@@ -70,6 +70,10 @@ keybind = alt+minus=decrease_font_size:2
 keybind = alt+c=copy_to_clipboard
 keybind = alt+v=paste_from_clipboard
 
+# Selecting text copies it straight to the system clipboard, not just the
+# X11/Wayland primary selection (which is all the default `true` does on Linux).
+copy-on-select = clipboard
+
 gtk-custom-css = tab-style.css
 # gtk-tabs-location = bottom
 keybind = shift+enter=text:\n
