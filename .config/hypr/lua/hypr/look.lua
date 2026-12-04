@@ -20,6 +20,9 @@ hl.config({
 
     decoration = {
         active_opacity = 1,
+        -- No dimming behind special workspaces: the overlay (Super+T) sits on
+        -- top of the game, which should stay fully visible.
+        dim_special    = 0,
         rounding       = 4,
         blur = {
             enabled = false,

@@ -411,6 +411,13 @@ vim.lsp.config("roslyn", {
     },
 })
 
+-- Odin Language Server (installed via Nix)
+vim.lsp.config('ols', {
+  cmd = { 'ols' },
+  filetypes = { 'odin' },
+  root_markers = { 'ols.json', '.git' },
+})
+
 -- Enable all configured LSP servers
 vim.lsp.enable({
   'gopls',
@@ -423,5 +430,6 @@ vim.lsp.enable({
   'dockerls',
   'lua_ls',
   'clangd',
-  'roslyn'
+  'roslyn',
+  'ols',
 })

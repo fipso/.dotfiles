@@ -1,0 +1,51 @@
+# mako — themed to match the quickshell bar (quickshell/bar/config/Theme.qml).
+# Reload after editing: makoctl reload
+
+font=Fira Sans 11
+width=380
+height=200
+margin=10
+padding=14,16
+outer-margin=8,8,0,0
+border-size=2
+border-radius=12
+icons=1
+max-icon-size=48
+icon-path=/etc/profiles/per-user/fipso/share/icons/Adwaita:/etc/profiles/per-user/fipso/share/icons/hicolor:/run/current-system/sw/share/icons/hicolor
+icon-location=left
+anchor=top-right
+layer=overlay
+max-visible=5
+sort=-time
+default-timeout=6000
+ignore-timeout=0
+group-by=app-name,summary
+
+background-color=#181a1fee
+text-color=#c8d2e0
+border-color=#ffffff22
+progress-color=over #025939
+
+# Summary bold and white, app name dim, body in the default text colour.
+format=<span size="small" foreground="#8f97a3">%a</span>\n<b><span foreground="#ffffff">%s</span></b>\n%b
+
+[grouped]
+format=<span size="small" foreground="#8f97a3">%a  ·  %g</span>\n<b><span foreground="#ffffff">%s</span></b>\n%b
+
+[app-name="notify-send"]
+format=<b><span foreground="#ffffff">%s</span></b>\n%b
+
+[urgency=low]
+border-color=#ffffff14
+default-timeout=4000
+
+[urgency=normal]
+border-color=#26a65b88
+
+[urgency=critical]
+background-color=#2a1417f2
+border-color=#eb4d4b
+default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1

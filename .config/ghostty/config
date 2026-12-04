@@ -79,3 +79,6 @@ gtk-custom-css = tab-style.css
 keybind = shift+enter=text:\n
 
 gtk-single-instance = true
+
+# Selecting text copies it to the system clipboard (and the primary selection).
+copy-on-select = clipboard

@@ -3,6 +3,10 @@
 hl.config({
     input = {
         follow_mouse                = 1, -- 0|1|2|3
+        -- A special workspace holding only floating windows (the overlay,
+        -- overlay.lua; the notes scratchpad) doesn't block clicking/focusing
+        -- the regular workspace underneath.
+        special_fallthrough         = true,
         float_switch_override_focus = 2,
         kb_layout                   = "eu,us",
         force_no_accel              = 0,

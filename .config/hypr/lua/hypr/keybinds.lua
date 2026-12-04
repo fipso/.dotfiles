@@ -105,3 +105,8 @@ bind(k(mod, "CTRL", "l"), ws.focus("r+1"), "Next workspace on this monitor")
 bind(k(mod, "CTRL", "h"), ws.focus("r-1"), "Previous workspace on this monitor")
 
 bind(k(mod, "n"), dsp.workspace.toggle_special(), "Open notes scratchpad")
+
+-- Overlay workspace on top of the game (overlay.lua).
+local overlay = require("hypr.overlay")
+bind(k(mod, "T"),          overlay.toggle, "Toggle overlay workspace (on WoW's monitor)")
+bind(k(mod, "SHIFT", "T"), overlay.move,   "Move window to/from the overlay workspace")

@@ -47,21 +47,65 @@ function M.parse_rule(rule)
     return t
 end
 
+-- Runtime on/off overrides from the quickshell Displays widget, one
+-- "NAME on|off" per line. Lives in $XDG_RUNTIME_DIR, so it survives
+-- `hyprctl reload` (e.g. the auto-reload after a nixos-rebuild switch, which
+-- used to switch the TV back off under you) but not a new login.
+function M.read_state()
+    local state = {}
+    local dir = os.getenv("XDG_RUNTIME_DIR")
+    if not dir then
+        return state
+    end
+    local fh = io.open(dir .. "/hypr-monitor-state", "r")
+    if not fh then
+        return state
+    end
+    for line in fh:lines() do
+        local name, v = line:match("^%s*(%S+)%s+(%S+)%s*$")
+        if name then
+            state[name] = v
+        end
+    end
+    fh:close()
+    return state
+end
+
 function M.load_file(path)
     local fh = io.open(path, "r")
     if not fh then
         return false
     end
+    local rules, on_rules, order = {}, {}, {}
     for line in fh:lines() do
-        local rule = line:match("^%s*monitor%s*=%s*(.-)%s*$")
+        local on = line:match("^%s*#%s*on:%s*(.-)%s*$")
+        local rule = on or line:match("^%s*monitor%s*=%s*(.-)%s*$")
         if rule and rule ~= "" then
-            local t = M.parse_rule(rule)
-            if t then
-                hl.monitor(t)
+            local name = trim(rule:match("^([^,]*)") or "")
+            if on then
+                on_rules[name] = rule
+            else
+                if rules[name] == nil then
+                    order[#order + 1] = name
+                end
+                rules[name] = rule
             end
         end
     end
     fh:close()
+
+    local state = M.read_state()
+    for _, name in ipairs(order) do
+        local t = M.parse_rule(rules[name])
+        if t then
+            if state[name] == "off" then
+                t = { output = name, disabled = true }
+            elseif state[name] == "on" and t.disabled and on_rules[name] then
+                t = M.parse_rule(on_rules[name])
+            end
+            hl.monitor(t)
+        end
+    end
     return true
 end
 
